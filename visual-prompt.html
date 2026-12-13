@@ -1,0 +1,97 @@
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生詞示意表徵圖／影片生成器 | 華語智庫</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 2rem 1rem; }
+    .wrap { max-width: 900px; margin: 0 auto; background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .back-btn { text-decoration: none; color: #1e40af; font-weight: 700; }
+    h1 { font-size: 1.6rem; color: #1e3a8a; margin: 0 0 0.5rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.4rem; }
+    input, select { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; box-sizing: border-box; }
+    .btn-primary { background: #1e40af; color: white; border: none; padding: 0.85rem; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; width: 100%; margin-top: 1rem; }
+    .output-box { margin-top: 1.5rem; background: #0f172a; color: #f8fafc; padding: 1.5rem; border-radius: 12px; position: relative; }
+    .output-box pre { white-space: pre-wrap; font-size: 0.9rem; line-height: 1.6; margin: 0; }
+    .copy-btn { position: absolute; top: 1rem; right: 1rem; background: #3b82f6; color: white; border: none; padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer; font-weight: 700; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-nav">
+    <a href="index.html" class="back-btn">← 返回備課系統首頁</a>
+    <span>工具 03 / 基礎必備</span>
+  </div>
+  <h1>🎨 生詞示意表徵圖／影片生成器</h1>
+  <p style="color:#475569; margin-bottom:1.5rem;">自動將華語生詞轉換為適合 Midjourney、DALL-E 3 或 Sora / Kling 的高精準視覺指令，內建「無亂碼文字」與「臺灣文化真實性」防呆約束。</p>
+
+  <div class="form-grid">
+    <div>
+      <label>目標華語生詞（可輸入名詞、動詞或文化詞）</label>
+      <input type="text" id="word" value="討價還價（在傳統市場買水果）">
+    </div>
+    <div>
+      <label>媒體類型與生成工具</label>
+      <select id="media">
+        <option value="image">靜態示意圖（Midjourney / DALL-E 3 / Canva）</option>
+        <option value="video">動態情境短影片（Sora / Kling / Runway）</option>
+      </select>
+    </div>
+    <div>
+      <label>視覺畫風設定</label>
+      <select id="style">
+        <option value="clean flat vector educational illustration, bright warm colors, clear facial expressions">清晰扁平教學插畫風（最適合投影片）</option>
+        <option value="3D Pixar-style animated character scene, soft studio lighting, expressive gestures">3D 動畫角色情境風（生動吸睛）</option>
+        <option value="realistic candid photography in modern Taiwan street setting, natural daylight">臺灣真實生活寫實攝影風</option>
+      </select>
+    </div>
+    <div>
+      <label>文化背景校準</label>
+      <select id="culture">
+        <option value="authentic Taiwanese daily life setting, East Asian characters">現代臺灣日常生活場景</option>
+        <option value="traditional Chinese festival and heritage elements, authentic cultural details">傳統中華節慶文化元素</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="genVisual()">✨ 生成多模態視覺提示詞（中英雙版）</button>
+
+  <div class="output-box" id="res" style="display:none;">
+    <button class="copy-btn" onclick="copyText()">複製英文生圖指令</button>
+    <pre id="out"></pre>
+  </div>
+</div>
+<script>
+  function genVisual() {
+    const w = document.getElementById('word').value;
+    const m = document.getElementById('media').value;
+    const s = document.getElementById('style').value;
+    const c = document.getElementById('culture').value;
+
+    const enPrompt = m === 'image'
+      ? `Educational flashcard illustration depicting the concept of "${w}", ${c}, ${s}, clear visual storytelling so language learners immediately understand the meaning without text, centered composition, high clarity --no text, Chinese characters, watermark, blurry faces, Japanese kimono, Korean hanbok --ar 16:9`
+      : `A 5-second clear educational video clip showing ${w}, ${c}, ${s}, smooth natural camera movement, exaggerated clear body language and facial expressions for language teaching, steady shot, high definition, no on-screen subtitles or text`;
+
+    const display = `【教學設計說明（給老師看）】
+• 目標詞彙：${w}
+• 視覺設計策略：強化人物肢體動作與表情對比，並強制排除畫面中的文字（避免 AI 生成錯誤漢字干擾學生認讀），同時鎖定臺灣／中華文化細節。
+
+【請複製下方英文指令貼入 AI 繪圖／影片工具】
+--------------------------------------------------
+${enPrompt}`;
+
+    document.getElementById('out').textContent = display;
+    document.getElementById('res').style.display = 'block';
+  }
+  function copyText() {
+    const full = document.getElementById('out').textContent;
+    const promptOnly = full.split('--------------------------------------------------\n')[1];
+    navigator.clipboard.writeText(promptOnly);
+    alert('已複製英文生成指令！可直接貼入繪圖或影片生成工具。');
+  }
+</script>
+</body>
+</html>
