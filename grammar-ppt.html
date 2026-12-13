@@ -1,0 +1,99 @@
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>語法點簡報製作提示詞生成器 | 華語智庫</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 2rem 1rem; }
+    .wrap { max-width: 900px; margin: 0 auto; background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .back-btn { text-decoration: none; color: #1e40af; font-weight: 700; }
+    h1 { font-size: 1.6rem; color: #1e3a8a; margin: 0 0 0.5rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.4rem; color: #334155; }
+    input, select, textarea { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 0.95rem; box-sizing: border-box; }
+    .btn-primary { background: #1e40af; color: white; border: none; padding: 0.85rem 1.5rem; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; width: 100%; margin-top: 1rem; }
+    .output-box { margin-top: 2rem; background: #0f172a; color: #f8fafc; padding: 1.5rem; border-radius: 12px; position: relative; }
+    .output-box pre { white-space: pre-wrap; font-family: 'Noto Sans TC', monospace; font-size: 0.9rem; line-height: 1.6; margin: 0; }
+    .copy-btn { position: absolute; top: 1rem; right: 1rem; background: #3b82f6; color: white; border: none; padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer; font-weight: 700; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-nav">
+    <a href="index.html" class="back-btn">← 返回備課系統首頁</a>
+    <span>工具 02 / 基礎必備</span>
+  </div>
+  <h1>🧩 語法點簡報製作提示詞生成器</h1>
+  <p style="color:#475569; margin-bottom:1.5rem;">依據華語教學五步法（情境導入 → 結構呈現 → 機械操練 → 意義練習 → 任務產出），自動產出完整語法教學簡報大綱。</p>
+
+  <div class="form-grid">
+    <div>
+      <label>目標語法句型結構</label>
+      <input type="text" id="grammar" value="連 + N./V. + 都/也 + V./Adj." placeholder="例如：把字句、越來越...">
+    </div>
+    <div>
+      <label>學習者程度與母語背景</label>
+      <select id="level">
+        <option value="TBCL 第2-3級（初級 / 英語母語背景）">TBCL 第2-3級（初級 / 英語母語背景）</option>
+        <option value="TBCL 第3-4級（初中級 / 日韓語母語背景）" selected>TBCL 第3-4級（初中級 / 日韓語母語背景）</option>
+        <option value="TBCL 第5級（中高級 / 多元母語背景）">TBCL 第5級（中高級 / 多元母語背景）</option>
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <label>設定教學交際情境</label>
+    <input type="text" id="context" value="抱怨最近物價上漲、生活壓力大，或是形容一個人忙到沒時間吃飯">
+  </div>
+
+  <button class="btn-primary" onclick="genGrammar()">✨ 生成五步法語法教學簡報提示詞</button>
+
+  <div class="output-box" id="res" style="display:none;">
+    <button class="copy-btn" onclick="copyText()">一鍵複製</button>
+    <pre id="out"></pre>
+  </div>
+</div>
+<script>
+  function genGrammar() {
+    const g = document.getElementById('grammar').value;
+    const l = document.getElementById('level').value;
+    const c = document.getElementById('context').value;
+    const text = `你是一位資深的對外華語教學（TCFL）語法教學專家。請為語法點「${g}」設計一份完整的教學投影片大綱（使用臺灣繁體中文）。
+
+【教學對象】${l}
+【核心交際情境】${c}
+
+【請嚴格依照以下 6 頁架構產出簡報內容】
+---
+第 1 頁：情境導入（Lead-in）
+- 設計一段 4 句以內的自然微型對話或圖片情境描述，自然帶出「${g}」，不直接講解文法規則。
+- 附上 2 個引導學生注意語意的提問。
+---
+第 2 頁：結構公式與語用功能（Presentation）
+- 用視覺化色塊拆解句型公式：【主語 + ${g} + 結果】
+- 用白話（避免艱深語言學專有名詞）說明這個句型在什麼語氣下使用（例如：強調極端例子）。
+- 提供 3 個難度遞增的例句（附漢語拼音與英語翻譯）。
+---
+第 3 頁：機械性操練（Mechanical Drilling）
+- 設計「替換練習（Substitution Drill）」表格，提供 4 組詞彙讓學生快速代換練習語序。
+---
+第 4 頁：意義性練習（Meaningful Practice）
+- 設計 3 個「半開放式造句接龍」題目（給前半句情境，讓學生根據自身真實經驗完成後半句）。
+---
+第 5 頁：偏誤預警與正反對比（Error Analysis）
+- 針對「${l}」最常犯的 2 種語法錯誤（如：漏掉「都/也」、否定詞位置放錯），列出「❌ 常見錯句 → ⭕ 正確說法」並簡述原因。
+---
+第 6 頁：交際任務產出（Communicative Production）
+- 設計一個 5 分鐘的雙人角色扮演或小組調查任務，強制學生在真實溝通中使用本課語法。`;
+    document.getElementById('out').textContent = text;
+    document.getElementById('res').style.display = 'block';
+  }
+  function copyText() {
+    navigator.clipboard.writeText(document.getElementById('out').textContent);
+    alert('已複製語法簡報提示詞！');
+  }
+</script>
+</body>
+</html>
