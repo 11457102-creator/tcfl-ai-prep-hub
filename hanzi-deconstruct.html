@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>漢字部件拆解與字源記憶卡生成器 | 華語智庫</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; background: #fffbeb; color: #0f172a; margin: 0; padding: 2rem 1rem; }
+    .wrap { max-width: 920px; margin: 0 auto; background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(180,83,9,0.08); border: 1px solid #fde68a; }
+    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #fef3c7; }
+    .back-btn { text-decoration: none; color: #b45309; font-weight: 700; }
+    h1 { font-size: 1.6rem; color: #92400e; margin: 0 0 0.5rem; }
+    .demo-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .hanzi-card { border: 2px solid #f59e0b; border-radius: 12px; padding: 1.25rem; background: #fffdf7; }
+    .big-char { font-size: 3rem; font-weight: 900; color: #b45309; text-align: center; background: #fef3c7; border-radius: 10px; padding: 0.5rem; margin-bottom: 0.75rem; }
+    .formula { font-weight: 700; color: #1e3a8a; text-align: center; margin-bottom: 0.5rem; font-size: 1.05rem; }
+    input { width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; box-sizing: border-box; margin-bottom: 1rem; }
+    .btn-adv { background: #b45309; color: white; border: none; padding: 0.85rem; border-radius: 10px; font-weight: 700; font-size: 1rem; width: 100%; cursor: pointer; }
+    .output-box { margin-top: 1.5rem; background: #1e293b; color: #f8fafc; padding: 1.5rem; border-radius: 12px; position: relative; }
+    .output-box pre { white-space: pre-wrap; font-size: 0.9rem; line-height: 1.6; margin: 0; }
+    .copy-btn { position: absolute; top: 1rem; right: 1rem; background: #f59e0b; color: #0f172a; border: none; padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer; font-weight: 700; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-nav">
+    <a href="index.html" class="back-btn">← 返回備課系統首頁</a>
+    <span style="background:#fef3c7; color:#92400e; padding:0.2rem 0.6rem; border-radius:6px; font-size:0.85rem; font-weight:700;">自創決勝工具 A · 漢字教學痛點</span>
+  </div>
+  <h1>🀄 漢字部件拆解與字源記憶卡生成器</h1>
+  <p style="color:#475569;">針對非漢字圈學生「把漢字當圖畫死背」的痛點，透過「形旁（表意）＋聲旁（表音）」與六書邏輯建立系統性識字記憶。</p>
+
+  <div class="demo-cards">
+    <div class="hanzi-card">
+      <div class="big-char">休</div>
+      <div class="formula">亻(人) ＋ 木(樹) ＝ 會意字</div>
+      <p style="font-size:0.88rem; color:#334155;"><strong>記憶口訣：</strong>一個人（亻）走累了，靠在樹（木）旁休息。</p>
+    </div>
+    <div class="hanzi-card">
+      <div class="big-char">晴</div>
+      <div class="formula">日(太陽) ＋ 青(聲旁) ＝ 形聲字</div>
+      <p style="font-size:0.88rem; color:#334155;"><strong>部件遷移：</strong>左邊「日」代表天氣；右邊「青」提示讀音（qíng），可延伸認識：清、請、情。</p>
+    </div>
+  </div>
+
+  <label style="font-weight:700; display:block; margin-bottom:0.4rem;">輸入本課欲拆解的難寫／易混淆漢字（用頓號隔開）：</label>
+  <input type="text" id="chars" value="媽、嗎、罵、餓、飽、明、看">
+  <button class="btn-adv" onclick="genHanzi()">✨ 生成漢字部件拆解與字源教學卡提示詞</button>
+
+  <div class="output-box" id="res" style="display:none;">
+    <button class="copy-btn" onclick="copyText()">一鍵複製</button>
+    <pre id="out"></pre>
+  </div>
+</div>
+<script>
+  function genHanzi() {
+    const c = document.getElementById('chars').value;
+    const prompt = `你是一位專精於「對外漢字教學（CFL）」的文字學與教學法專家。對象是完全沒有漢字背景的歐美初學者。
+請為以下目標漢字製作【視覺化部件拆解記憶卡內容】：${c}
+
+【每個漢字請固定輸出以下 4 項結構】
+1. 【部件結構公式】：拆解為「形旁（表意部件）＋ 聲旁（表音部件）」，並標明六書造字法（象形／指事／會意／形聲）。
+2. 【畫面聯想記憶法】：用 1～2 句生動、符合現代邏輯的英語或淺白中文故事，解釋為什麼這兩個部件合起來是這個意思（幫助學生不再死背筆畫）。
+3. 【同聲旁／同部首家族擴展】：列出 2 個擁有相同核心部件的常見初級漢字（建立部件遷移能力）。
+4. 【書寫易錯提醒】：指出外籍生最常寫錯的一筆（例如：多一點、少一橫）。`;
+    document.getElementById('out').textContent = prompt;
+    document.getElementById('res').style.display = 'block';
+  }
+  function copyText() {
+    navigator.clipboard.writeText(document.getElementById('out').textContent);
+    alert('已複製漢字拆解提示詞！');
+  }
+</script>
+</body>
+</html>
