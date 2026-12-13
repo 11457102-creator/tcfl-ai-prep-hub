@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Information Gap 資訊差工作單生成器 | 華語智庫</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 2rem 1rem; }
+    .wrap { max-width: 1050px; margin: 0 auto; background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .back-btn { text-decoration: none; color: #1e40af; font-weight: 700; }
+    .controls { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 12px; align-items: flex-end; }
+    .control-group { flex: 1; min-width: 220px; }
+    label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem; }
+    select { width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.95rem; }
+    .btn { padding: 0.7rem 1.3rem; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+    .btn-gen { background: #1e40af; color: white; }
+    .btn-print { background: #059669; color: white; }
+    .sheets-container { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+    @media (max-width: 768px) { .sheets-container { grid-template-columns: 1fr; } }
+    .sheet { border: 2px dashed #94a3b8; border-radius: 12px; padding: 1.5rem; background: #ffffff; }
+    .sheet-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 6px; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.75rem; }
+    .badge-a { background: #dbeafe; color: #1e40af; }
+    .badge-b { background: #fef3c7; color: #92400e; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 0.6rem; text-align: left; }
+    th { background: #f1f5f9; }
+    .blank { display: inline-block; min-width: 75px; border-bottom: 2px solid #ef4444; color: #ef4444; font-weight: 700; text-align: center; }
+    .scaffold { background: #f8fafc; padding: 0.85rem; border-radius: 8px; font-size: 0.85rem; color: #334155; }
+    @media print {
+      body { background: white; padding: 0; }
+      .top-nav, .controls, .no-print { display: none !important; }
+      .wrap { box-shadow: none; padding: 0; }
+      .sheets-container { grid-template-columns: 1fr 1fr; gap: 1rem; }
+      .sheet { border: 1px solid #000; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-nav">
+    <a href="index.html" class="back-btn">← 返回備課系統首頁</a>
+    <span>工具 05 / 資訊差口說任務工作單</span>
+  </div>
+  <h1>🗣️ Information Gap（資訊差）互動工作單生成器</h1>
+  <p class="no-print" style="color:#475569; margin-bottom:1.5rem;">選擇交際任務情境，系統自動將完整資訊拆分為互補的 <strong>Student A</strong> 與 <strong>Student B</strong> 學習單，並提供句型鷹架（Scaffolding），可直接列印發放。</p>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>選擇華語交際任務情境</label>
+      <select id="scenario" onchange="renderSheets()">
+        <option value="rent">情境一：臺北租屋資訊比一比（數字、方位、條件詢問）</option>
+        <option value="schedule">情境二：週末環島火車時刻表（時間、票價、轉乘）</option>
+        <option value="restaurant">情境三：夜市特色小吃推薦單（口味、價格、推薦原因）</option>
+      </select>
+    </div>
+    <button class="btn btn-gen" onclick="renderSheets()">🔄 重新生成工作單</button>
+    <button class="btn btn-print" onclick="window.print()">🖨️ 列印 A4 雙人工作單</button>
+  </div>
+
+  <div class="sheets-container" id="sheets-output"></div>
+</div>
+
+<script>
+  const scenarios = {
+    rent: {
+      title: "任務：幫朋友找最適合的套房",
+      headers: ["物件名稱", "每月租金", "離捷運站距離", "附設設備"],
+      rowsA: [
+        ["陽光小套房", "12,000 元", "<span class='blank'>(問 B)</span>", "冷氣、洗衣機"],
+        ["書香雅房", "<span class='blank'>(問 B)</span>", "走路 3 分鐘", "書桌、衣櫃"],
+        ["公園景觀房", "15,500 元", "走路 8 分鐘", "<span class='blank'>(問 B)</span>"]
+      ],
+      rowsB: [
+        ["陽光小套房", "<span class='blank'>(問 A)</span>", "走路 5 分鐘", "<span class='blank'>(問 A)</span>"],
+        ["書香雅房", "8,500 元", "<span class='blank'>(問 A)</span>", "書桌、衣櫃"],
+        ["公園景觀房", "<span class='blank'>(問 A)</span>", "走路 8 分鐘", "陽台、雙人床、冰箱"]
+      ],
+      scaffolds: [
+        "請問「陽光小套房」離捷運站走路要幾分鐘？",
+        "「書香雅房」一個月的房租多少錢？",
+        "「公園景觀房」裡面有什麼設備？",
+        "討論任務：如果預算只有一萬元，你們推薦哪一間？為什麼？"
+      ]
+    },
+    schedule: {
+      title: "任務：規劃花蓮兩天一夜火車行程",
+      headers: ["車次種類", "出發時間", "抵達時間", "單程票價"],
+      rowsA: [
+        ["太魯閣號", "08:10", "<span class='blank'>(問 B)</span>", "440 元"],
+        ["普悠瑪號", "<span class='blank'>(問 B)</span>", "12:15", "440 元"],
+        ["區間快車", "13:30", "16:45", "<span class='blank'>(問 B)</span>"]
+      ],
+      rowsB: [
+        ["太魯閣號", "<span class='blank'>(問 A)</span>", "10:20", "<span class='blank'>(問 A)</span>"],
+        ["普悠瑪號", "10:00", "<span class='blank'>(問 A)</span>", "440 元"],
+        ["區間快車", "<span class='blank'>(問 A)</span>", "16:45", "283 元"]
+      ],
+      scaffolds: [
+        "請問早上的「太魯閣號」幾點到花蓮？票價是多少？",
+        "「普悠瑪號」幾點從臺北出發？",
+        "坐「區間快車」比較便宜還是比較貴？要坐多久？"
+      ]
+    },
+    restaurant: {
+      title: "任務：帶外國朋友逛士林夜市",
+      headers: ["小吃名稱", "一份價格", "口味特色", "排隊時間"],
+      rowsA: [
+        ["大腸包小腸", "70 元", "<span class='blank'>(問 B)</span>", "15 分鐘"],
+        ["珍珠奶茶", "<span class='blank'>(問 B)</span>", "香甜、Q彈", "5 分鐘"],
+        ["蚵仔煎", "85 元", "鮮美、微甜醬汁", "<span class='blank'>(問 B)</span>"]
+      ],
+      rowsB: [
+        ["大腸包小腸", "<span class='blank'>(問 A)</span>", "鹹香、有蒜味", "<span class='blank'>(問 A)</span>"],
+        ["珍珠奶茶", "60 元", "<span class='blank'>(問 A)</span>", "5 分鐘"],
+        ["蚵仔煎", "<span class='blank'>(問 A)</span>", "鮮美、微甜醬汁", "20 分鐘"]
+      ],
+      scaffolds: [
+        "請問「大腸包小腸」吃起來是什麼口味？一份多少錢？",
+        "「珍珠奶茶」一杯幾塊錢？要排隊排很久嗎？",
+        "如果朋友不敢吃大蒜，我們應該點哪一樣？"
+      ]
+    }
+  };
+
+  function renderSheets() {
+    const key = document.getElementById('scenario').value;
+    const data = scenarios[key];
+    const buildTable = (rows) => `
+      <table>
+        <thead><tr>${data.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>`;
+
+    document.getElementById('sheets-output').innerHTML = `
+      <div class="sheet">
+        <span class="sheet-badge badge-a">Student A 學習單（請勿偷看 B 的紙）</span>
+        <h3>${data.title}</h3>
+        ${buildTable(data.rowsA)}
+        <div class="scaffold"><strong>💬 提問句型鷹架：</strong><ul>${data.scaffolds.map(s => `<li>${s}</li>`).join('')}</ul></div>
+      </div>
+      <div class="sheet">
+        <span class="sheet-badge badge-b">Student B 學習單（請勿偷看 A 的紙）</span>
+        <h3>${data.title}</h3>
+        ${buildTable(data.rowsB)}
+        <div class="scaffold"><strong>💬 提問句型鷹架：</strong><ul>${data.scaffolds.map(s => `<li>${s}</li>`).join('')}</ul></div>
+      </div>
+    `;
+  }
+  renderSheets();
+</script>
+</body>
+</html>
