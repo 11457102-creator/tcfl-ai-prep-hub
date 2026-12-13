@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生詞簡報製作提示詞生成器 | 華語智庫</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 2rem 1rem; }
+    .wrap { max-width: 900px; margin: 0 auto; background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .back-btn { text-decoration: none; color: #1e40af; font-weight: 700; font-size: 0.95rem; }
+    h1 { font-size: 1.6rem; color: #1e3a8a; margin: 0 0 0.5rem; }
+    .desc { color: #475569; font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.4rem; color: #334155; }
+    input, select, textarea { width: 100%; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 0.95rem; }
+    textarea { resize: vertical; }
+    .checkbox-group { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0 1.5rem; background: #f8fafc; padding: 1rem; border-radius: 10px; }
+    .checkbox-group label { font-weight: 500; display: flex; align-items: center; gap: 0.4rem; margin: 0; cursor: pointer; }
+    .checkbox-group input { width: auto; }
+    .btn-primary { background: #1e40af; color: white; border: none; padding: 0.85rem 1.5rem; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; width: 100%; }
+    .btn-primary:hover { background: #1e3a8a; }
+    .output-box { margin-top: 2rem; background: #0f172a; color: #f8fafc; padding: 1.5rem; border-radius: 12px; position: relative; }
+    .output-box pre { white-space: pre-wrap; font-family: 'Noto Sans TC', monospace; font-size: 0.9rem; line-height: 1.6; margin: 0; }
+    .copy-btn { position: absolute; top: 1rem; right: 1rem; background: #3b82f6; color: white; border: none; padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-nav">
+    <a href="index.html" class="back-btn">← 返回備課系統首頁</a>
+    <span style="font-size: 0.85rem; color: #64748b;">工具 01 / 基礎必備</span>
+  </div>
+  <h1>📑 生詞簡報製作提示詞生成器</h1>
+  <p class="desc">輸入本課目標生詞與教學對象，自動產出可直接貼入 Gamma、Canva AI 或 ChatGPT 的高教學品質投影片生成指令。</p>
+
+  <div class="form-grid">
+    <div>
+      <label>目標學習者程度（TBCL / CEFR）</label>
+      <select id="level">
+        <option value="TBCL 第1-2級（入門基礎 / CEFR A1）">TBCL 第1-2級（入門基礎 / CEFR A1）</option>
+        <option value="TBCL 第3級（進階基礎 / CEFR A2）" selected>TBCL 第3級（進階基礎 / CEFR A2）</option>
+        <option value="TBCL 第4-5級（中級獨立 / CEFR B1-B2）">TBCL 第4-5級（中級獨立 / CEFR B1-B2）</option>
+        <option value="TBCL 第6-7級（流利精通 / CEFR C1-C2）">TBCL 第6-7級（流利精通 / CEFR C1-C2）</option>
+      </select>
+    </div>
+    <div>
+      <label>單元主題情境</label>
+      <input type="text" id="topic" value="在臺灣租房子與看房溝通" placeholder="例如：點餐、看醫生、環保議題">
+    </div>
+  </div>
+
+  <div>
+    <label>本課目標生詞列表（請用頓號或換行分隔）</label>
+    <textarea id="words" rows="3">房東、押金、水電費、交通方便、採光、簽約、鄰居、環境</textarea>
+  </div>
+
+  <div class="checkbox-group">
+    <label><input type="checkbox" id="opt-pinyin" checked> 繁體中文＋漢語拼音</label>
+    <label><input type="checkbox" id="opt-collocation" checked> 常見搭配詞 (Collocations)</label>
+    <label><input type="checkbox" id="opt-ccq" checked> 師生互動檢核問句 (CCQs)</label>
+    <label><input type="checkbox" id="opt-compare" checked> 近義詞辨析提醒</label>
+  </div>
+
+  <button class="btn-primary" onclick="generatePrompt()">✨ 生成專業華語生詞簡報提示詞</button>
+
+  <div class="output-box" id="result-area" style="display:none;">
+    <button class="copy-btn" onclick="copyText()">一鍵複製提示詞</button>
+    <pre id="prompt-output"></pre>
+  </div>
+</div>
+
+<script>
+  function generatePrompt() {
+    const level = document.getElementById('level').value;
+    const topic = document.getElementById('topic').value.trim() || '日常生活';
+    const words = document.getElementById('words').value.trim();
+    const extras = [];
+    if (document.getElementById('opt-pinyin').checked) extras.push('每個生詞與例句皆需附上正確的「繁體中文＋漢語拼音（含聲調）」');
+    if (document.getElementById('opt-collocation').checked) extras.push('列出 2 個最實用的常見搭配詞（Collocations）');
+    if (document.getElementById('opt-ccq').checked) extras.push('設計 1 個能引發學生開口的「概念檢核問句（CCQ）」');
+    if (document.getElementById('opt-compare').checked) extras.push('若有外籍生易混淆的近義詞，請簡短標註使用差異');
+
+    const prompt = `你現在是一位資深的對外華語教學（TCFL）教材設計師。請為「${topic}」單元製作一份結構清晰、適合課堂投影的【生詞教學簡報大綱】。
+
+【教學參數設定】
+- 學習者程度：${level}（請嚴格控制例句用詞難度，符合 i+1 原則，避免出現超綱生僻詞）
+- 語言規範：臺灣繁體中文用語
+- 目標生詞清單：${words}
+
+【簡報分頁結構要求】
+1. 第 1 頁（封面與暖身）：單元標題、學習目標（Can-do Statements）與 2 個破冰引導問題。
+2. 第 2 至 N 頁（一詞一頁深度教學）：請為清單中的「每一個生詞」獨立規劃一張投影片，每頁必須包含：
+   - 詞彙標題、詞性標註（如：N. / V. / Adj.）、準確的英語釋義
+   - ${extras.join('\n   - ')}
+   - 2 個貼近臺灣真實生活的自然情境例句（標註 A/B 對話形式更佳）
+   - [給老師的講者備忘錄]：建議的肢體動作演示或圖片提示
+3. 最後 1 頁（綜合鞏固活動）：設計一個 5 分鐘的課堂小遊戲（如：看圖猜詞、情境造句接龍），將所有生詞串聯複習。
+
+請以 Markdown 投影片分頁格式（使用 --- 分隔每一頁）直接輸出完整內容。`;
+
+    document.getElementById('prompt-output').textContent = prompt;
+    document.getElementById('result-area').style.display = 'block';
+  }
+
+  function copyText() {
+    const text = document.getElementById('prompt-output').textContent;
+    navigator.clipboard.writeText(text);
+    alert('提示詞已複製！可直接貼入 Gamma 或 ChatGPT 生成簡報。');
+  }
+</script>
+</body>
+</html>
