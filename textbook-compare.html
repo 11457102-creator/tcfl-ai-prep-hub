@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>教材詞彙比對與國教院基準系統 | 華語智庫</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 2rem 1rem; }
+    .wrap { max-width: 960px; margin: 0 auto; background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .back-btn { text-decoration: none; color: #1e40af; font-weight: 700; }
+    .ext-links { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; background: #eff6ff; padding: 1rem; border-radius: 12px; border: 1px solid #bfdbfe; }
+    .ext-btn { background: #1e40af; color: white; text-decoration: none; padding: 0.55rem 1rem; border-radius: 8px; font-size: 0.88rem; font-weight: 700; }
+    .ext-btn.sec { background: #0f766e; }
+    textarea { width: 100%; padding: 0.85rem; border: 1px solid #cbd5e1; border-radius: 10px; font-family: inherit; font-size: 1rem; box-sizing: border-box; }
+    .btn-run { background: #d97706; color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 0.75rem; }
+    .result-panel { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .stat-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 1rem; border-radius: 10px; text-align: center; }
+    .stat-card strong { display: block; font-size: 1.5rem; color: #1e40af; }
+    .badge-list { margin-top: 1rem; line-height: 2; }
+    .word-tag { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 6px; margin: 0.2rem; font-size: 0.9rem; font-weight: 700; }
+    .lv-basic { background: #dcfce7; color: #166534; }
+    .lv-inter { background: #fef3c7; color: #92400e; }
+    .lv-adv { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-nav">
+    <a href="index.html" class="back-btn">← 返回備課系統首頁</a>
+    <span>工具 04 / 教材比對與能力基準</span>
+  </div>
+  <h1>📚 教材詞彙等級比對與國教院基準資料庫</h1>
+  <p style="color:#475569;">快速檢核自編課文的詞彙分布，並直接串接國家教育研究院官方標準系統進行精確查詢。</p>
+
+  <div class="ext-links">
+    <div style="width:100%; font-weight:700; font-size:0.9rem; color:#1e3a8a; margin-bottom:0.25rem;">🔗 官方權威語料庫與基準快捷通道：</div>
+    <a href="https://coct.naer.edu.tw/TBCL/" target="_blank" class="ext-btn">國教院「臺灣華語文能力基準 (TBCL)」查詢系統 ↗</a>
+    <a href="https://dict.revised.moe.edu.tw/" target="_blank" class="ext-btn sec">教育部《重編國語辭典修訂本》↗</a>
+    <a href="https://www.chinese-linguipedia.org/" target="_blank" class="ext-btn sec">中華語文知識庫（兩岸詞彙對照）↗</a>
+  </div>
+
+  <label style="font-weight:700; display:block; margin-bottom:0.5rem;">貼上欲檢測的課文或自編對話：</label>
+  <textarea id="lesson-text" rows="4">今天週末，我跟朋友去台北101附近逛街。雖然百貨公司的東西很貴，但是環境非常舒服。後來我們去夜市吃小吃，覺得台灣的珍珠奶茶跟小籠包都特別好吃。</textarea>
+  <button class="btn-run" onclick="analyzeText()">🔍 執行內建 TBCL 模擬詞彙分級比對</button>
+
+  <div id="analysis-out" style="display:none;">
+    <div class="result-panel">
+      <div class="stat-card"><strong id="c-total">0</strong>總漢字數</div>
+      <div class="stat-card"><strong id="c-basic">0%</strong>基礎核心詞比例 (第1-3級)</div>
+      <div class="stat-card"><strong id="c-adv">0 個</strong>進階/超綱詞標記 (第4級以上)</div>
+    </div>
+    <div class="badge-list" id="tag-box"></div>
+  </div>
+</div>
+
+<script>
+  // 內建示範分級詞庫（展示比對邏輯）
+  const dict = {
+    "今天": 1, "週末": 2, "朋友": 1, "台北": 1, "附近": 2, "逛街": 2,
+    "雖然": 2, "百貨公司": 3, "東西": 1, "環境": 3, "非常": 2, "舒服": 2,
+    "後來": 2, "夜市": 2, "小吃": 3, "覺得": 1, "台灣": 1, "珍珠奶茶": 3, "小籠包": 3, "特別": 2
+  };
+
+  function analyzeText() {
+    const raw = document.getElementById('lesson-text').value;
+    const chars = raw.match(/[\u4e00-\u9fff]/g) || [];
+    let foundBasic = 0, foundAdv = 0, html = "<h4>詞彙分級檢索結果（綠色：基礎 1-2 級｜黃色：進階 3 級｜紅色：未收錄/高階詞）：</h4>";
+
+    Object.keys(dict).forEach(word => {
+      if (raw.includes(word)) {
+        const lv = dict[word];
+        if (lv <= 2) {
+          foundBasic++;
+          html += `<span class="word-tag lv-basic">${word} (TBCL 第${lv}級)</span>`;
+        } else {
+          foundAdv++;
+          html += `<span class="word-tag lv-inter">${word} (TBCL 第${lv}級)</span>`;
+        }
+      }
+    });
+
+    const totalFound = foundBasic + foundAdv;
+    const ratio = totalFound ? Math.round((foundBasic / totalFound) * 100) : 0;
+
+    document.getElementById('c-total').textContent = chars.length + " 字";
+    document.getElementById('c-basic').textContent = ratio + "%";
+    document.getElementById('c-adv').textContent = foundAdv + " 個";
+    document.getElementById('tag-box').innerHTML = html;
+    document.getElementById('analysis-out').style.display = 'block';
+  }
+</script>
+</body>
+</html>
